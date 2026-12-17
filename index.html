@@ -6358,5 +6358,102 @@
     renderSlide(secId, `slideContainer-${secId}`);
 })();
 </script>
+    <!-- ===== تحديث كارت Definitions · التعريفات في محاضرة Vital Signs ===== -->
+<script>
+(function () {
+    if (typeof slidesData === 'undefined' || !slidesData.vitalSigns || !slidesData.vitalSigns.slides[1]) return;
+
+    slidesData.vitalSigns.slides[1].cards[1] = card('Definitions · التعريفات', [
+        {
+            en: 'Afebrile: absence of a fever.',
+            ar: 'غير محموم: غياب الحمى.'
+        },
+        {
+            en: 'Hypothalamic integrator: the center in the brain that controls the core temperature; located in the preoptic area of the hypothalamus.',
+            ar: 'المنظم الوطائي: المركز في الدماغ الذي يتحكم في درجة الحرارة الأساسية؛ يقع في المنطقة أمام البصرية من الوطاء.'
+        },
+        {
+            en: 'Body temperature: The balance between the heat produced by the body and the heat lost from the body. It\'s measured in heat units called degrees.',
+            ar: 'درجة حرارة الجسم: التوازن بين الحرارة المنتجة من الجسم والحرارة المفقودة من الجسم. تُقاس بوحدات حرارية تسمى درجات.'
+        },
+        {
+            en: '<span class="highlight-text">Core temperature:</span> is the temperature of the deep tissues of the body (e.g. thorax, abdominal cavity, pelvic cavity). It remains relatively constant at <span class="highlight-text">37°C (98.6°F)</span>.',
+            ar: '<span class="highlight-text">درجة الحرارة الأساسية:</span> هي درجة حرارة الأنسجة العميقة في الجسم (مثل الصدر، تجويف البطن، تجويف الحوض). تبقى ثابتة نسبياً عند <span class="highlight-text">37 درجة مئوية (98.6 فهرنهايت)</span>.'
+        },
+        {
+            en: '<span class="highlight-text">Surface temperature:</span> is the temperature of the skin, the subcutaneous tissue, & fat. It rises & falls in response to the environment.',
+            ar: '<span class="highlight-text">درجة حرارة السطح:</span> هي درجة حرارة الجلد، الأنسجة تحت الجلد، والدهون. ترتفع وتنخفض استجابةً للبيئة.'
+        },
+        {
+            en: '<span class="highlight-text">Heat production:</span> Heat is produced in the body’s cells through food metabolism that results in the release of energy. The body converts energy supplied by metabolized nutrients to energy forms that can be used directly by the body. One form of this energy is thermal energy for regulation of body temperature.',
+            ar: '<span class="highlight-text">إنتاج الحرارة:</span> تُنتج الحرارة في خلايا الجسم من خلال استقلاب الطعام الذي يؤدي إلى إطلاق الطاقة. يحوّل الجسم الطاقة الناتجة عن العناصر الغذائية المستقلبة إلى أشكال طاقة يمكن استخدامها مباشرة بواسطة الجسم، وأحد أشكال هذه الطاقة هو الطاقة الحرارية لتنظيم درجة حرارة الجسم.'
+        },
+        {
+            en: 'Body temperature is controlled by balancing metabolic heat production with heat loss. Most heat production comes from the deep tissue organs (brain, liver, and heart) and the skeletal muscles.',
+            ar: 'يتم التحكم في درجة حرارة الجسم من خلال الموازنة بين إنتاج الحرارة الأيضي وفقدان الحرارة. يأتي معظم إنتاج الحرارة من أعضاء الأنسجة العميقة (الدماغ والكبد والقلب) والعضلات الهيكلية.'
+        },
+        {
+            en: 'The skin, subcutaneous tissues, and fat of the subcutaneous tissues serve as heat insulators for the body. Sweat glands in the dermis are innervated by sympathetic nerves of the autonomic nervous system and are controlled by the anterior hypothalamus to regulate sweating.',
+            ar: 'يعمل الجلد والأنسجة تحت الجلد والدهون الموجودة في الأنسجة تحت الجلد كعوازل حرارية للجسم. وتُغذّى الغدد العرقية في الأدمة بأعصاب ودّية (سمبثاوية) من الجهاز العصبي اللاإرادي، ويتحكم فيها الوطاء الأمامي لتنظيم التعرق.'
+        }
+    ], 'التعريفات:');
+
+    const secId = 'vitalSigns';
+    const sec = slidesData[secId];
+    const slideContainer = document.getElementById(`slideContainer-${secId}`);
+    if (!slideContainer) return;
+
+    const totalSlides = sec.slides.length;
+    const currentIdx = slideState[secId] ? slideState[secId].current : 0;
+    const slidesHTML = sec.slides.map(s => renderSlideContent(s)).join('');
+
+    slideContainer.innerHTML = `
+        <div class="slide-progress">
+            <span style="font-weight:600;">التقدم</span>
+            <div class="bar"><div class="fill" style="width:0%;"></div></div>
+            <span class="count">1 / ${totalSlides}</span>
+        </div>
+        ${slidesHTML}
+        <div class="slide-nav">
+            <button class="btn-nav prev" onclick="goToSlide('${secId}', 'slideContainer-${secId}', slideState['${secId}'].current - 1)">السابق</button>
+            <button class="btn-nav next primary" onclick="goToSlide('${secId}', 'slideContainer-${secId}', slideState['${secId}'].current + 1)">التالي</button>
+        </div>
+    `;
+
+    slideContainer.querySelectorAll('.item-en, .en-text').forEach((el) => {
+        if (!el || el.getAttribute('data-tts-wrapped') === '1') return;
+        el.setAttribute('data-tts-wrapped', '1');
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+            if (node.parentElement && node.parentElement.closest('.tts-word, .translate-btn')) continue;
+            if (/[A-Za-z]/.test(node.nodeValue)) textNodes.push(node);
+        }
+        const wordRegex = /([A-Za-z]+(?:['’][A-Za-z]+)?)/g;
+        textNodes.forEach((textNode) => {
+            const parts = textNode.nodeValue.split(wordRegex);
+            if (parts.length <= 1) return;
+            const frag = document.createDocumentFragment();
+            parts.forEach((part) => {
+                if (!part) return;
+                if (/^[A-Za-z]+(?:['’][A-Za-z]+)?$/.test(part)) {
+                    const span = document.createElement('span');
+                    span.className = 'tts-word';
+                    span.textContent = part;
+                    frag.appendChild(span);
+                } else {
+                    frag.appendChild(document.createTextNode(part));
+                }
+            });
+            textNode.parentNode.replaceChild(frag, textNode);
+        });
+    });
+
+    initSlideState(secId, totalSlides);
+    slideState[secId].current = Math.min(currentIdx, totalSlides - 1);
+    renderSlide(secId, `slideContainer-${secId}`);
+})();
+</script>
 </body>
 </html>
